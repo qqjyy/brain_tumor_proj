@@ -3,7 +3,7 @@
 [![GitHub license](https://img.shields.io/github/license/qqjyy/brain_tumor_proj)](https://github.com/qqjyy/brain_tumor_proj)
 [![Go Version](https://img.shields.io/badge/Go-1.20+-00ADD8?style=flat&logo=go)](https://go.dev/)
 
-这是一个基于 Go 语言后端开发的脑肿瘤医学影像处理/分析项目。
+这是一个基于 Go 语言后端开发的脑肿瘤医学影像处理/分析项目。我是新手，欢迎大家指导。
 
 ## 🚀 项目功能
 * **医学影像上传**：支持多种格式的脑部扫描切片上传。
@@ -43,5 +43,3 @@ go run main.go   # 运行服务
 🤝 贡献
 欢迎提交 Issue 或 Pull Request 来完善这个项目！
 
-📄 开源协议
-MIT
