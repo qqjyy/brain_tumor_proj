@@ -23,3 +23,25 @@ brain_tumor_proj/
 │   └── go.sum          # 依赖校验文件
 ├── data/               # (可选) 存放示例数据
 └── docs/               # 项目相关文档
+🛠️ 如何运行
+1. 克隆项目
+Bash
+git clone [https://github.com/qqjyy/brain_tumor_proj.git](https://github.com/qqjyy/brain_tumor_proj.git)
+cd brain_tumor_proj
+2. 启动后端服务
+Bash
+cd go_server
+go mod tidy      # 下载所需依赖
+go run main.go   # 运行服务
+📝 待办事项 (TODO)
+[ ] 增加深度学习模型接口 (Python/TensorFlow/PyTorch)
+
+[ ] 实现前端可视化界面
+
+[ ] 完善 API 接口文档
+
+🤝 贡献
+欢迎提交 Issue 或 Pull Request 来完善这个项目！
+
+📄 开源协议
+MIT
