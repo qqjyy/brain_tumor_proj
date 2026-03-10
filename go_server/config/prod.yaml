@@ -1,0 +1,18 @@
+server:
+  port: ":8080"          # 如果没用 Nginx，就不要写 80
+
+python:
+  api: "http://127.0.0.1:5000/predict"
+  # 生产单机部署时，用 127.0.0.1 比 localhost 更规范
+
+database:
+  name: "./data/brain_system.db"
+  # 不要放根目录，建议放 data 目录
+
+upload:
+  dir: "./data/uploads/"
+  # 生产不要直接写 uploads/
+
+worker:
+  pool_size: 8
+  queue_size: 100

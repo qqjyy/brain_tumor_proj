@@ -1,0 +1,15 @@
+server:
+  port: ":8080"
+
+python:
+  api: "http://localhost:5000/predict"
+
+database:
+  name: "brain_system.db"
+
+upload:
+  dir: "uploads/"
+
+worker:
+  pool_size: 5
+  queue_size: 50

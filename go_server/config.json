@@ -1,0 +1,6 @@
+{
+  "server_port": ":8080",
+  "python_api": "http://localhost:5000/predict",
+  "db_name": "brain_system.db",
+  "upload_dir": "uploads/"
+}

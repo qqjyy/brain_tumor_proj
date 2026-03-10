@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan AI - 智慧医疗影像系统</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --primary: #3b82f6; --success: #10b981; --text: #f1f5f9; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* 顶部导航 */
+        .navbar { background: rgba(30, 41, 59, 0.9); padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 32px; height: 32px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* 登录注册部分 */
+        #authSection { width: 100%; max-width: 400px; margin: 80px auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .tab-group { display: flex; gap: 20px; margin-bottom: 25px; border-bottom: 1px solid #334155; }
+        .tab { padding: 10px 0; cursor: pointer; color: #94a3b8; border-bottom: 2px solid transparent; }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 5px; font-size: 14px; color: #94a3b8; }
+        .input-group input { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: white; box-sizing: border-box; }
+
+        /* 工作台布局 */
+        #mainWorkspace { display: none; padding: 30px; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; grid-template-columns: 2fr 1fr; gap: 25px; }
+        .panel { background: var(--card); padding: 25px; border-radius: 16px; border: 1px solid #334155; }
+        
+        /* 诊断历史列表 - 修改：增加交互样式 */
+        .history-list { margin-top: 15px; max-height: 500px; overflow-y: auto; }
+        .history-item { 
+            padding: 12px; background: #0f172a; border-radius: 8px; margin-bottom: 10px; 
+            border-left: 4px solid var(--primary); font-size: 13px; 
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .history-item:hover {
+            background: #1e293b;
+            transform: translateX(5px);
+            border-left-width: 8px;
+        }
+        .history-item.active {
+            background: #334155;
+            border-left-color: var(--success);
+        }
+
+        /* 结果展示与日志 */
+        #resImg { width: 100%; border-radius: 12px; display: none; margin-top: 15px; border: 3px solid var(--success); box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
+        #debugLog { background: #000; color: #4ade80; padding: 12px; font-family: 'Consolas', monospace; font-size: 12px; height: 140px; overflow-y: auto; border-radius: 8px; margin-top: 15px; line-height: 1.5; }
+        
+        .btn { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; transition: 0.2s; }
+        .btn:hover { background: #2563eb; }
+        .btn:disabled { background: #475569; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div style="font-size: 20px; font-weight: bold;">🧠 NeuroScan AI</div>
+        <div class="user-info" id="navUser" style="display: none;">
+            <span id="displayUsername">医生</span>
+            <div class="avatar">D</div>
+            <button onclick="logout()" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:12px; margin-left:10px;">退出系统</button>
+        </div>
+    </nav>
+
+    <div id="authSection">
+        <div class="tab-group">
+            <div class="tab active" id="tabLogin" onclick="switchAuth('login')">登录</div>
+            <div class="tab" id="tabReg" onclick="switchAuth('register')">注册</div>
+        </div>
+        <div class="input-group">
+            <label>用户名</label>
+            <input type="text" id="username" placeholder="请输入账号">
+        </div>
+        <div class="input-group">
+            <label>密码</label>
+            <input type="password" id="password" placeholder="请输入密码">
+        </div>
+        <button class="btn" id="authBtn" onclick="handleAuth()">进入系统</button>
+    </div>
+
+    <div id="mainWorkspace">
+        <div style="display: flex; flex-direction: column; gap: 25px;">
+            <div class="panel">
+                <h3>📤 影像上传分析</h3>
+                <div style="border: 2px dashed #475569; padding: 30px; text-align: center; border-radius: 12px;">
+                    <input type="file" id="fInput" accept=".nii,.nii.gz" style="margin-bottom: 20px; display: block; margin-left: auto; margin-right: auto;">
+                    <button id="mainBtn" class="btn" onclick="startAnalysis()">🚀 开始 AI 序列分析</button>
+                </div>
+                <div id="debugLog">>> 系统就绪，请上传医学影像文件。</div>
+            </div>
+
+            <div class="panel">
+                <h3>📊 分割结果预览</h3>
+                <p id="pHint" style="color: #64748b; text-align: center; font-style: italic;">分析结果将在此生成并显示</p>
+                <img id="resImg" alt="AI分割结果">
+                <div id="resultMeta" style="margin-top: 10px; font-size: 14px; color: var(--success); display: none;">
+                    肿瘤占比: <span id="metaRatio">-</span> | 处理耗时: <span id="metaDuration">-</span>s
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="panel" style="min-height: 500px;">
+                <h3>📜 我的诊断历史 (SQLite)</h3>
+                <p style="font-size: 12px; color: #94a3b8; margin-bottom: 10px;">点击下方条目可直接查看结果</p>
+                <div class="history-list" id="historyList">
+                    <p style="color: #64748b; font-size: 13px; text-align: center; margin-top: 20px;">暂无历史诊断记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let currentMode = 'login';
+    let currentUID = null;
+    const API_BASE = "http://127.0.0.1:8080/api/v1";
+
+    function switchAuth(mode) {
+        currentMode = mode;
+        document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+        document.getElementById('tabReg').classList.toggle('active', mode === 'register');
+        document.getElementById('authBtn').innerText = mode === 'login' ? '进入系统' : '立即注册账号';
+    }
+
+    async function handleAuth() {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        if(!user || !pass) return alert("请填写用户名和密码");
+        const endpoint = currentMode === 'login' ? '/login' : '/register';
+        try {
+            const res = await fetch(`${API_BASE}${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: user, password: pass })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                if (currentMode === 'login') {
+                    currentUID = data.user_id;
+                    enterWorkspace(user);
+                } else {
+                    alert("注册成功，请登录");
+                    switchAuth('login');
+                }
+            } else { alert(data.error || "认证失败"); }
+        } catch(e) { alert("无法连接到后端服务"); }
+    }
+
+    function enterWorkspace(user) {
+        document.getElementById('authSection').style.display = 'none';
+        document.getElementById('mainWorkspace').style.display = 'grid';
+        document.getElementById('navUser').style.display = 'flex';
+        document.getElementById('displayUsername').innerText = user;
+        print(`🔓 欢迎回来, ${user} 医生！`, "#10b981");
+        loadHistory(); 
+    }
+
+    function logout() { location.reload(); }
+
+    async function startAnalysis() {
+        const file = document.getElementById('fInput').files[0];
+        if(!file) return alert("请先选择文件");
+        const btn = document.getElementById('mainBtn');
+        btn.disabled = true;
+        btn.innerText = "AI 正在分析中...";
+        print(`--- 开始处理文件: ${file.name} ---`, "#3b82f6");
+        const fd = new FormData();
+        fd.append('image', file);
+        try {
+            const res = await fetch(`${API_BASE}/analyze`, { 
+                method: 'POST', 
+                body: fd,
+                headers: { 'X-User-ID': currentUID }
+            });
+            const data = await res.json();
+            if(data.task_id) {
+                print(`✅ 任务已创建，ID: ${data.task_id}`);
+                runPolling(data.task_id, file.name);
+            }
+        } catch(e) {
+            print("❌ 服务请求失败", "red");
+            btn.disabled = false;
+        }
+    }
+
+    function runPolling(tid, fileName) {
+        const timer = setInterval(async () => {
+            try {
+                const res = await fetch(`${API_BASE}/task/${tid}`, {
+                    headers: { 'X-User-ID': currentUID }
+                });
+                const d = await res.json();
+                if (d.status === 2) {
+                    clearInterval(timer);
+                    renderResult(d); // 传入整个对象
+                    loadHistory(); 
+                } else if (d.status === 3) {
+                    clearInterval(timer);
+                    print(`❌ AI 错误: ${d.error_msg}`, "red");
+                    resetUI();
+                }
+            } catch(e) { console.warn("轮询中..."); }
+        }, 1500);
+    }
+
+    // 修改：点击历史查看详情的逻辑
+    async function viewHistoryTask(tid) {
+        print(`🔍 正在加载历史任务详情: ${tid.substring(0,8)}...`, "#3b82f6");
+        try {
+            const res = await fetch(`${API_BASE}/task/${tid}`, {
+                headers: { 'X-User-ID': currentUID }
+            });
+            const d = await res.json();
+            if (d.status === 2) {
+                renderResult(d);
+                print("✅ 历史数据已加载", "#success");
+            } else {
+                alert("该任务尚未成功完成，无法查看结果");
+            }
+        } catch(e) { print("❌ 详情加载失败", "red"); }
+    }
+
+    // 修改：渲染结果增加元数据展示
+    function renderResult(taskData) {
+        const img = document.getElementById('resImg');
+        const base64 = taskData.mask_data;
+        if (!base64) return;
+        const cleanBase64 = base64.trim().replace(/^b['"]/, "").replace(/['"]$/, "");
+        img.src = "data:image/png;base64," + cleanBase64;
+        img.onload = () => {
+            img.style.display = "block";
+            document.getElementById('pHint').style.display = "none";
+            // 显示元数据
+            document.getElementById('resultMeta').style.display = "block";
+            document.getElementById('metaRatio').innerText = taskData.tumor_ratio || "N/A";
+            document.getElementById('metaDuration').innerText = taskData.duration || "0";
+            print("🎉 结果渲染完成！", "#10b981");
+            resetUI();
+        };
+    }
+
+    async function loadHistory() {
+        try {
+            const res = await fetch(`${API_BASE}/tasks?size=15`, {
+                headers: { 'X-User-ID': currentUID }
+            }); 
+            const data = await res.json();
+            const list = document.getElementById('historyList');
+            if(data.rows && data.rows.length > 0) {
+                list.innerHTML = '';
+                data.rows.forEach(task => {
+                    const statusText = task.status === 2 ? '完成' : (task.status === 3 ? '失败' : '中...');
+                    const color = task.status === 2 ? '#10b981' : (task.status === 3 ? '#ef4444' : '#f59e0b');
+                    
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    // 绑定点击事件
+                    div.onclick = () => viewHistoryTask(task.task_id);
+                    
+                    div.innerHTML = `
+                        <div style="display:flex; flex-direction:column">
+                            <span style="font-weight:600">${task.original_name}</span>
+                            <small style="color:#64748b; font-size:11px">${new Date(task.CreatedAt).toLocaleString()}</small>
+                        </div>
+                        <span style="color:${color}; font-weight:bold">${statusText}</span>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+        } catch(e) { console.error("历史加载失败"); }
+    }
+
+    function print(msg, color = "#4ade80") {
+        const log = document.getElementById('debugLog');
+        log.innerHTML += `<br><span style="color:${color}">> ${msg}</span>`;
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function resetUI() {
+        const btn = document.getElementById('mainBtn');
+        btn.disabled = false;
+        btn.innerText = "🚀 开始 AI 序列分析";
+    }
+</script>
+</body>
+</html>
